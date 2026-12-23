@@ -901,14 +901,14 @@ describe('desktop', () => {
 		vi.stubGlobal('localStorage', storage);
 		vi.stubGlobal('navigator', {...navigator, languages: ['nl-BE', 'en']});
 		document.documentElement.dataset.language = 'nl';
-		window.history.replaceState(null, '', '/side-quests');
-		render(<App initialPath="/side-quests" />);
+		window.history.replaceState(null, '', '/nope');
+		render(<App initialPath="/nope" />);
 
-		expect(document.title).toBe('Side quests • Robin Jacobs');
+		expect(document.title).toBe('[404] Niet gevonden • Robin Jacobs');
 		fireEvent.click(screen.getByRole('button', {name: 'System menu'}));
 		fireEvent.click(screen.getByRole('radio', {name: 'English'}));
 		expect(storage.getItem('language')).toBe('en');
-		expect(document.title).toBe('Side Quests • Robin Jacobs');
+		expect(document.title).toBe('[404] Not Found • Robin Jacobs');
 	});
 
 	it('shows the CV\'s files in the editor in the chosen language', () => {

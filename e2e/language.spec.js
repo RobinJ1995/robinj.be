@@ -39,9 +39,9 @@ test.describe('on a Dutch device', () => {
 
 	test('keeps the URLs, the desktop and the terminal in English', async ({page}) => {
 		await visit(page, '/cv');
-		await page.locator('.dt-window[data-win="site"]').getByRole('link', {name: 'Side quests'}).click();
+		await page.locator('.dt-window[data-win="site"]').getByRole('link', {name: 'Side Quests'}).click();
 		await expect(page).toHaveURL('/side-quests');
-		await expect(page).toHaveTitle('Side quests • Robin Jacobs');
+		await expect(page).toHaveTitle('Side Quests • Robin Jacobs');
 
 		await openTerminal(page);
 		await run(page, 'grep "##" cv.md | head -1');

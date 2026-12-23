@@ -31,13 +31,13 @@ export default {
 		notFound: {text: 'The page you requested does not exist.', home: 'back to the home page'},
 	},
 	nl: {
-		pageTitles: {cv: 'CV', 'side-quests': 'Side quests', contact: 'Contact', whoami: 'whoami', 404: '[404] Niet gevonden'},
+		pageTitles: {cv: 'CV', 'side-quests': 'Side Quests', contact: 'Contact', whoami: 'whoami', 404: '[404] Niet gevonden'},
 		present: 'Heden',
 		basedIn: 'Woont in',
 		viewSource: 'Broncode bekijken',
 		cv: {
 			eyebrow: 'CV',
-			headline: {lead: 'Senior Software Engineer', em: 'bouwt gedistribueerde systemen,', tail: 'platformen & wat eronder zit.', scale: 1.15},
+			headline: {lead: 'Senior Software Engineer', em: 'bouwt gedistribueerde systemen', tail: 'en platformen achter de schermen.', scale: 1.35},
 			stats: [['jaren software opleveren', '10+'], ['lopende hobbyprojecten', 'de tel kwijt']],
 			work: 'Werkervaring',
 			education: 'Opleiding',
@@ -45,7 +45,7 @@ export default {
 			languages: '(Niet-programmeer)talen',
 		},
 		projects: {
-			eyebrow: 'Side quests',
+			eyebrow: 'Side Quests',
 			headline: {lead: 'Dingen die ik bouwde', em: 'omdat ik er zin in had.'},
 			intro: 'Een paar hobbyprojecten die ontsnapt zijn aan de bak met "weekendexperimenten" en uiteindelijk ergens zijn blijven draaien.',
 			integrations: 'Integratie met:',

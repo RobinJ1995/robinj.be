@@ -136,7 +136,7 @@ describe('the website in Dutch', () => {
 		expect(container).toHaveTextContent('Werkervaring');
 		expect(container).toHaveTextContent('Woont in Dublin, Ierland');
 		expect(container).toHaveTextContent(/sep 2024 –\s*↓\s*sep 2026/);
-		expect(links(navs(container)[0]).map(a => a.getAttribute('aria-label'))).toEqual(['CV', 'Side quests', 'Contact']);
+		expect(links(navs(container)[0]).map(a => a.getAttribute('aria-label'))).toEqual(['CV', 'Side Quests', 'Contact']);
 		// The URLs stay the same in either language.
 		expect(links(navs(container)[0]).map(a => a.getAttribute('href'))).toEqual(['/cv', '/side-quests', '/contact']);
 	});
