@@ -1,0 +1,63 @@
+// The website's own words (and the editor's view of its files), by language.
+export default {
+	en: {
+		pageTitles: {cv: 'CV', 'side-quests': 'Side Quests', contact: 'Contact', whoami: 'whoami', 404: '[404] Not Found'},
+		present: 'Present',
+		basedIn: 'Based in',
+		viewSource: 'View source',
+		cv: {
+			eyebrow: 'CV',
+			headline: {lead: 'Senior Software Engineer', em: 'building distributed systems,', tail: 'platforms & the hidden bits.', scale: 1},
+			stats: [['years shipping software', '10+'], ['current side-projects', 'lost count']],
+			work: 'Work Experience',
+			education: 'Education',
+			volunteering: 'Volunteering',
+			languages: '(Non-Programming) Languages',
+		},
+		projects: {
+			eyebrow: 'Side Quests',
+			headline: {lead: 'Things I built', em: 'because I wanted to.'},
+			intro: 'A few side-projects that escaped the "weekend experiment" bin and ended up running somewhere.',
+			integrations: 'Integration with:',
+		},
+		contact: {
+			eyebrow: 'Get in touch',
+			headline: {lead: 'Where to ', em: 'find me', tail: '.'},
+			menu: 'My CV and a page describing some of the projects I have worked on can be accessed from the menu. ',
+			intro: 'If you wish to contact me, you can do so either via e\u2011mail or on LinkedIn.',
+			greeting: 'Hi!',
+		},
+		whoami: {role: 'Role', basedIn: 'Based in'},
+		notFound: {text: 'The page you requested does not exist.', home: 'back to the home page'},
+	},
+	nl: {
+		pageTitles: {cv: 'CV', 'side-quests': 'Side quests', contact: 'Contact', whoami: 'whoami', 404: '[404] Niet gevonden'},
+		present: 'Heden',
+		basedIn: 'Woont in',
+		viewSource: 'Broncode bekijken',
+		cv: {
+			eyebrow: 'CV',
+			headline: {lead: 'Senior Software Engineer', em: 'bouwt gedistribueerde systemen,', tail: 'platformen & wat eronder zit.', scale: 1.15},
+			stats: [['jaren software opleveren', '10+'], ['lopende hobbyprojecten', 'de tel kwijt']],
+			work: 'Werkervaring',
+			education: 'Opleiding',
+			volunteering: 'Vrijwilligerswerk',
+			languages: '(Niet-programmeer)talen',
+		},
+		projects: {
+			eyebrow: 'Side quests',
+			headline: {lead: 'Dingen die ik bouwde', em: 'omdat ik er zin in had.'},
+			intro: 'Een paar hobbyprojecten die ontsnapt zijn aan de bak met "weekendexperimenten" en uiteindelijk ergens zijn blijven draaien.',
+			integrations: 'Integratie met:',
+		},
+		contact: {
+			eyebrow: 'Contact',
+			headline: {lead: 'Waar je me ', em: 'vindt', tail: '.'},
+			menu: 'Mijn cv en een pagina over enkele projecten waaraan ik gewerkt heb, vind je in het menu. ',
+			intro: 'Wil je contact met me opnemen? Dat kan via e\u2011mail of op LinkedIn.',
+			greeting: 'Hallo!',
+		},
+		whoami: {role: 'Functie', basedIn: 'Woonplaats'},
+		notFound: {text: 'De pagina die je zocht, bestaat niet.', home: 'terug naar de startpagina'},
+	},
+};

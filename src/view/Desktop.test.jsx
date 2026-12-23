@@ -13,6 +13,7 @@ afterEach(() => {
 	delete document.documentElement.dataset.theme;
 	delete document.documentElement.dataset.accent;
 	delete document.documentElement.dataset.font;
+	delete document.documentElement.dataset.language;
 	delete Element.prototype.animate;
 });
 
@@ -867,6 +868,59 @@ describe('desktop', () => {
 		fireEvent.click(screen.getByRole('radio', {name: 'Default Font'}));
 		expect(document.documentElement.dataset.font).toBeUndefined();
 		expect(storage.getItem('font')).toBeNull();
+	});
+
+	it('switches the CV\'s language, and remembers it unless it\'s the device\'s', () => {
+		const storage = memoryStorage();
+		vi.stubGlobal('localStorage', storage);
+		vi.stubGlobal('navigator', {...navigator, languages: ['en-IE', 'en']});
+		window.history.replaceState(null, '', '/cv');
+		render(<App initialPath="/cv" />);
+
+		fireEvent.click(screen.getByRole('button', {name: 'System menu'}));
+		expect(screen.getByRole('radio', {name: 'English'})).toHaveAttribute('aria-checked', 'true');
+
+		fireEvent.click(screen.getByRole('radio', {name: 'Nederlands'}));
+		expect(document.documentElement.dataset.language).toBe('nl');
+		expect(storage.getItem('language')).toBe('nl');
+		const website = () => within(document.querySelector('.dt-window[data-win="site"]'));
+		expect(website().getByRole('heading', {name: 'Werkervaring'})).toBeInTheDocument();
+		expect(document.title).toBe('CV • Robin Jacobs');
+		// The desktop itself stays in English.
+		expect(screen.getByRole('radio', {name: 'Dyslexic Font'})).toBeInTheDocument();
+		expect(screen.getByRole('radio', {name: 'Nederlands'})).toHaveAttribute('aria-checked', 'true');
+
+		fireEvent.click(screen.getByRole('radio', {name: 'English'}));
+		expect(document.documentElement.dataset.language).toBeUndefined();
+		expect(storage.getItem('language')).toBeNull();
+		expect(website().getByRole('heading', {name: 'Work Experience'})).toBeInTheDocument();
+	});
+
+	it('remembers English when the device would have Dutch', () => {
+		const storage = memoryStorage();
+		vi.stubGlobal('localStorage', storage);
+		vi.stubGlobal('navigator', {...navigator, languages: ['nl-BE', 'en']});
+		document.documentElement.dataset.language = 'nl';
+		window.history.replaceState(null, '', '/side-quests');
+		render(<App initialPath="/side-quests" />);
+
+		expect(document.title).toBe('Side quests • Robin Jacobs');
+		fireEvent.click(screen.getByRole('button', {name: 'System menu'}));
+		fireEvent.click(screen.getByRole('radio', {name: 'English'}));
+		expect(storage.getItem('language')).toBe('en');
+		expect(document.title).toBe('Side Quests • Robin Jacobs');
+	});
+
+	it('shows the CV\'s files in the editor in the chosen language', () => {
+		document.documentElement.dataset.language = 'nl';
+		render(<App initialPath="/cv/source" />);
+
+		const file = screen.getByRole('textbox', {name: 'cv.md'});
+		expect(file).toHaveTextContent('## Werkervaring');
+		expect(file).toHaveTextContent('[sep 2024 → sep 2026]');
+		expect(file.closest('[data-localised]')).toHaveAttribute('lang', 'nl');
+		// Its own chrome stays in English.
+		expect(screen.getByText('ready')).toBeInTheDocument();
 	});
 
 	it('shows the device\'s battery where the browser tells', async () => {
