@@ -1,5 +1,6 @@
 import {describe, it, expect, vi, afterEach} from 'vitest';
 import {render, cleanup, fireEvent, within} from '@testing-library/react';
+import {CONTENT} from '../content';
 import EditorialApp, {EditorialPrint} from './Editorial';
 
 afterEach(cleanup);
@@ -32,6 +33,48 @@ describe('the website', () => {
 
 		expect(container).toHaveTextContent(MENU_SENTENCE);
 		expect(container).toHaveTextContent(CONTACT_SENTENCE);
+	});
+});
+
+// Reading views keep the markup without its styling, and skip what's aria-hidden.
+describe('the website without its styling', () => {
+	const unstyled = page => {
+		const {container} = render(<EditorialApp page={page} onNavigate={vi.fn()} onToggleView={vi.fn()} />);
+		const main = container.querySelector('main');
+		main.querySelectorAll('[aria-hidden="true"]').forEach(hidden => hidden.remove());
+		return main;
+	};
+
+	it('has a heading for each section of the CV, and for each entry before its dates', () => {
+		const main = unstyled('cv');
+		const [work] = CONTENT.work;
+		const headings = [...main.querySelectorAll('h2, h3')].map(h => `${h.tagName} ${h.textContent}`);
+
+		expect(headings).toEqual([
+			'H2 Work Experience', ...CONTENT.work.map(w => `H3 ${w.title}`),
+			'H2 Education', ...CONTENT.education.map(e => `H3 ${e.degree}`),
+			'H2 Volunteering', ...CONTENT.volunteering.map(v => `H3 ${v.title}`),
+			'H2 (Non-Programming) Languages',
+		]);
+		expect(main.querySelector('.ed-work-row').textContent.indexOf(work.title))
+			.toBeLessThan(main.querySelector('.ed-work-row').textContent.indexOf(work.start));
+	});
+
+	it('keeps what is spaced apart by styling from running together', () => {
+		const [work] = CONTENT.work;
+		const row = unstyled('cv').querySelector('.ed-work-row');
+
+		expect(row.querySelector('.ed-work-company').textContent).toBe(`${work.company} · ${work.type}`);
+		expect(row.querySelector('.ed-dates').textContent).toBe(`${work.start} – ${work.end}`);
+		expect(row.textContent).toContain(work.tech.join(', '));
+	});
+
+	it('leaves out the logos and arrows', () => {
+		for (const page of ['cv', 'side-quests']) {
+			const main = unstyled(page);
+			expect(main.querySelector('img')).toBeNull();
+			expect(main.textContent).not.toMatch(/[↓↗]/);
+		}
 	});
 });
 
