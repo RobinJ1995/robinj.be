@@ -177,6 +177,14 @@ describe('a desktop window', () => {
 		expect(section.querySelector('[data-resize]')).toBeNull();
 	});
 
+	it('keeps its content from assistive technology and reading views unless it is in front', () => {
+		const content = props => desktopWindow(props).section.querySelector('.dt-window-content');
+
+		expect(content()).not.toHaveAttribute('aria-hidden');
+		expect(content({focused: false})).toHaveAttribute('aria-hidden', 'true');
+		expect(content({overview: true})).toHaveAttribute('aria-hidden', 'true');
+	});
+
 	it('sits where it was put, in place of its default place', () => {
 		const {section} = desktopWindow({geometry: {x: 10, y: 20, width: 400, height: 300}});
 

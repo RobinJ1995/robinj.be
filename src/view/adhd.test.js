@@ -53,6 +53,9 @@ let random;
 beforeEach(() => {
 	vi.useFakeTimers();
 	random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+	// Wikipedia never answers, unless a test has it answer. The real one would do so
+	// in the middle of some later test, and set this one going again there.
+	vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
 });
 
 afterEach(() => {

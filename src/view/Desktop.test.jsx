@@ -1004,10 +1004,10 @@ describe('more than one window of an app', () => {
 		expect(empty.querySelector('.editor-title')).toHaveTextContent('Editor');
 		expect(empty).toHaveTextContent('No open files');
 		expect(empty.querySelector('.editor-files').children).toHaveLength(0);
-		expect(within(empty).queryByRole('link', {name: 'Run'})).toBeNull();
+		expect(within(empty).queryByRole('link', {name: 'Run', hidden: true})).toBeNull();
 		const lines = () => [...untitled.querySelectorAll('.editor-line')].map(line => line.textContent);
 		expect(lines()).toEqual(['one', 'two']);
-		expect(within(untitled).getByRole('textbox', {name: 'Untitled-1'})).toHaveAttribute('aria-readonly', 'true');
+		expect(within(untitled).getByRole('textbox', {name: 'Untitled-1', hidden: true})).toHaveAttribute('aria-readonly', 'true');
 
 		act(() => desktop.update(file, {file: {name: 'Untitled-1', text: 'three'}}));
 		expect(lines()).toEqual(['three']);
@@ -1022,7 +1022,7 @@ describe('more than one window of an app', () => {
 		});
 
 		const [library, playing] = windowsOf(container, 'Video Player');
-		expect(within(library).getByRole('button', {name: 'video.mp4'})).toBeInTheDocument();
+		expect(within(library).getByRole('button', {name: 'video.mp4', hidden: true})).toBeInTheDocument();
 		expect(playing.querySelector('iframe').src).toBe('https://www.youtube-nocookie.com/embed/x6MsDjLnXzE?autoplay=1&rel=0&fs=0&start=42');
 	});
 

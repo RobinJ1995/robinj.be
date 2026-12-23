@@ -167,11 +167,25 @@ const EdDisplay = ({children, size = 64, scale = null}) => (
 	}}>{children}</h1>
 );
 
+// Punctuation for a browser's reading view, which has the markup but not the styling:
+// what's only spaced apart by CSS runs together there. Its aria-hidden parts are left out.
+const Unstyled = ({children}) => <span className="ed-unstyled">{children}</span>;
+
+// After the title in the markup, for the same reason; _Editorial.scss puts them before it.
+const Dates = ({start, end, current = false, style}) => (
+	<p className="ed-dates" style={{margin: 0, fontFamily: MONO, color: 'var(--ed-dim)', fontVariantNumeric: 'tabular-nums', ...style}}>
+		<span>{start}</span>
+		<Unstyled> – </Unstyled>
+		<span aria-hidden="true" className="ed-dates-arrow" style={{color: current ? 'var(--ed-accent)' : 'var(--ed-dim)'}}>↓</span>
+		<span>{end}</span>
+	</p>
+);
+
 const SectionHead = ({title}) => (
-	<div style={{display: 'flex', alignItems: 'baseline', gap: 14, marginBottom: 18}}>
-		<h2 style={{margin: 0, fontFamily: SERIF, fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em'}}>{title}</h2>
-		<div style={{flex: 1, height: 1, background: 'var(--ed-rule)', marginLeft: 8}} />
-	</div>
+	<h2 style={{display: 'flex', alignItems: 'baseline', gap: 14, margin: '0 0 18px', fontFamily: SERIF, fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em'}}>
+		{title}
+		<span aria-hidden="true" style={{flex: 1, height: 1, background: 'var(--ed-rule)', marginLeft: 8}} />
+	</h2>
 );
 
 const TechChips = ({tech, label = null}) => (
@@ -179,10 +193,13 @@ const TechChips = ({tech, label = null}) => (
 		{label && <div style={{fontFamily: MONO, fontSize: 11, color: 'var(--ed-dim)', marginBottom: 6}}>{label}</div>}
 		<div style={{display: 'flex', flexWrap: 'wrap', gap: 6}}>
 			{tech.map((t, i) => (
-				<span key={i} style={{
-					fontSize: 11, padding: '3px 9px', background: 'var(--ed-accent-soft)', color: 'var(--ed-accent)',
-					borderRadius: 999, fontFamily: MONO, letterSpacing: '0.01em',
-				}}>{t}</span>
+				<React.Fragment key={i}>
+					{i > 0 && <Unstyled>, </Unstyled>}
+					<span style={{
+						fontSize: 11, padding: '3px 9px', background: 'var(--ed-accent-soft)', color: 'var(--ed-accent)',
+						borderRadius: 999, fontFamily: MONO, letterSpacing: '0.01em',
+					}}>{t}</span>
+				</React.Fragment>
 			))}
 		</div>
 	</div>
@@ -190,37 +207,35 @@ const TechChips = ({tech, label = null}) => (
 
 const EdWorkRow = ({item, last}) => (
 	<div className="ed-work-row" style={{
-		display: 'grid', gridTemplateColumns: '110px 64px 1fr', gap: 24, padding: '22px 0',
+		display: 'grid', gridTemplateColumns: '110px 64px 1fr', gap: '0 24px', padding: '22px 0',
 		borderTop: '1px solid var(--ed-rule)',
 		borderBottom: last ? '1px solid var(--ed-rule)' : 'none',
 	}}>
-		<div className="ed-dates" style={{fontFamily: MONO, fontSize: 11.5, color: 'var(--ed-dim)', fontVariantNumeric: 'tabular-nums', paddingTop: 4}}>
-			<div>{item.start}</div>
-			<div style={{color: item.current ? 'var(--ed-accent)' : 'var(--ed-dim)'}}>↓</div>
-			<div>{item.end}</div>
-		</div>
-		{/* Empty slot keeps the text aligned with rows that have a logo. */}
-		{item.logo ? <div className="ed-work-logo" style={{
+		{item.logo && <div className="ed-work-logo" aria-hidden="true" style={{
 			width: 56, height: 56, borderRadius: 10, overflow: 'hidden',
 			background: 'var(--ed-surface)', border: '1px solid var(--ed-rule)',
 			display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8,
 		}}>
-			<img src={item.logo} alt={item.company} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block'}} />
-		</div> : <div className="ed-work-logo" />}
-		<div className="ed-work-body">
+			<img src={item.logo} alt="" style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block'}} />
+		</div>}
+		<div className="ed-work-head">
 			<div className="ed-work-title" style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap'}}>
-				<div style={{fontFamily: SERIF, fontSize: 22, lineHeight: 1.2}}>
+				<h3 style={{margin: 0, fontFamily: SERIF, fontSize: 22, fontWeight: 400, lineHeight: 1.2}}>
 					{item.title}
-				</div>
+				</h3>
 				<div style={{fontSize: 12, color: 'var(--ed-dim)'}}>{item.location}</div>
 			</div>
 			<div className="ed-work-company" style={{fontSize: 14, color: 'var(--ed-dim)', marginTop: 2, display: 'flex', gap: 10, alignItems: 'baseline'}}>
 				<span style={{color: 'var(--ed-text)'}}>{item.company}</span>
 				{item.type && <>
-					<span style={{width: 3, height: 3, borderRadius: '50%', background: 'var(--ed-dim)'}} />
+					<Unstyled> · </Unstyled>
+					<span aria-hidden="true" style={{width: 3, height: 3, borderRadius: '50%', background: 'var(--ed-dim)'}} />
 					<span>{item.type}</span>
 				</>}
 			</div>
+		</div>
+		<Dates start={item.start} end={item.end} current={item.current} style={{fontSize: 11.5, paddingTop: 4}} />
+		<div className="ed-work-body">
 			<Prose markdown={item.description} />
 			{item.tech && <TechChips tech={item.tech} />}
 		</div>
@@ -242,8 +257,11 @@ const EdCV = ({toggle}) => {
 				</EdDisplay>
 				<p style={{margin: 0, maxWidth: 620, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>{content.bio[1]}</p>
 				<div className="ed-stats" style={{display: 'flex', gap: 24, fontSize: 13, color: 'var(--ed-dim)', marginTop: 4}}>
-					{cv.stats.map(([label, value]) => (
-						<span key={label}>{label}: <b style={{color: 'var(--ed-text)', fontWeight: 500}}>{value}</b></span>
+					{cv.stats.map(([label, value], i) => (
+						<React.Fragment key={label}>
+							{i > 0 && <Unstyled> · </Unstyled>}
+							<span>{label}: <b style={{color: 'var(--ed-text)', fontWeight: 500}}>{value}</b></span>
+						</React.Fragment>
 					))}
 				</div>
 			</header>
@@ -259,23 +277,19 @@ const EdCV = ({toggle}) => {
 				<SectionHead title={cv.education} />
 				{content.education.map((e, i) => (
 					<div key={i} className="ed-education-row" style={{
-						display: 'grid', gridTemplateColumns: '90px 1fr auto', padding: '18px 0', gap: 24,
+						display: 'grid', gridTemplateColumns: '90px 1fr auto', padding: '18px 0', gap: '0 24px',
 						borderTop: '1px solid var(--ed-rule)',
 						borderBottom: i === content.education.length - 1 ? '1px solid var(--ed-rule)' : 'none',
 						alignItems: 'baseline',
 					}}>
-						<div className="ed-dates" style={{fontFamily: MONO, fontSize: 12, color: 'var(--ed-dim)', fontVariantNumeric: 'tabular-nums'}}>
-							<div>{e.start}</div>
-							<div>↓</div>
-							<div>{e.end}</div>
-						</div>
-						<div>
-							<div style={{fontFamily: SERIF, fontSize: 20, lineHeight: 1.2}}>{e.degree}</div>
+						<div className="ed-education-head">
+							<h3 style={{margin: 0, fontFamily: SERIF, fontSize: 20, fontWeight: 400, lineHeight: 1.2}}>{e.degree}</h3>
 							<div style={{fontSize: 13, color: 'var(--ed-dim)', marginTop: 4}}>
-								{e.school} · {e.location}
+								{`${e.school} · ${e.location}`}
 							</div>
-							<Prose markdown={e.description} />
 						</div>
+						<Dates start={e.start} end={e.end} style={{fontSize: 12}} />
+						<div className="ed-education-body"><Prose markdown={e.description} /></div>
 					</div>
 				))}
 			</section>
@@ -291,8 +305,9 @@ const EdCV = ({toggle}) => {
 				<SectionHead title={cv.languages} />
 				{content.languages.map((l, i) => (
 					<div key={i} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '16px 0', borderTop: '1px solid var(--ed-rule)'}}>
-						<div style={{fontFamily: SERIF, fontSize: 22}}>{l.name}</div>
-						<div style={{fontSize: 12, color: 'var(--ed-dim)', textAlign: 'right'}}>{l.level}</div>
+						<span style={{fontFamily: SERIF, fontSize: 22}}>{l.name}</span>
+						<Unstyled>: </Unstyled>
+						<span style={{fontSize: 12, color: 'var(--ed-dim)', textAlign: 'right'}}>{l.level}</span>
 					</div>
 				))}
 			</section>
@@ -335,21 +350,21 @@ const EdProjects = ({toggle}) => {
 						display: 'grid', gridTemplateColumns: '140px 1fr', gap: 28, padding: 28,
 						background: 'var(--ed-surface)', border: '1px solid var(--ed-rule)', borderRadius: 16,
 					}}>
-						<div className="ed-project-logo" style={{
+						<div className="ed-project-logo" aria-hidden="true" style={{
 							width: 140, height: 140, borderRadius: 12, overflow: 'hidden',
 							background: 'var(--ed-bg)', border: '1px solid var(--ed-rule)',
 							display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18,
 						}}>
-							<img src={p.logo} alt={p.name} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block'}} />
+							<img src={p.logo} alt="" style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block'}} />
 						</div>
 						<div style={{minWidth: 0}}>
-							<div className="ed-project-head" style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12}}>
+							<header className="ed-project-head" style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12}}>
 								<h3 style={{margin: 0, fontFamily: SERIF, fontSize: 28, fontWeight: 500, letterSpacing: '-0.01em'}}>{p.name}</h3>
 								<a href={`https://${p.url}`} className="ed-project-url" style={{
 									fontFamily: MONO, fontSize: 11, color: 'var(--ed-accent)',
 									textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0,
-								}}>↗ {p.url}</a>
-							</div>
+								}}><span aria-hidden="true">↗ </span>{p.url}</a>
+							</header>
 							<div style={{fontSize: 14, color: 'var(--ed-dim)', fontStyle: 'italic', marginTop: 4}}>{p.tagline}</div>
 							<Prose markdown={p.description} />
 							<TechChips tech={p.tech} />

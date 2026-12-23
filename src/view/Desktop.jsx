@@ -433,7 +433,7 @@ const BrowserBar = ({url, shareable, scrollAway, overview, onClose}) => {
 
 // An icon per app: the favourites, and any other while it has windows.
 const Dock = ({docked, running, hrefs, onPick}) => (
-	<div className="dt-dock" aria-label="Dock">
+	<div className="dt-dock" role="navigation" aria-label="Dock">
 		{ORDER.filter(win => FAVOURITES.includes(win) || docked.has(win)).map(win => {
 			const {name, icon} = APPS[win];
 

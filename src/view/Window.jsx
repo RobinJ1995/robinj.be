@@ -179,7 +179,8 @@ const Window = ({ref, win, name, focused, closing, overview, leftOut, layer, fit
 			onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endGesture} onPointerCancel={endGesture}>
 			<div className="dt-window-frame">
 				{header}
-				<div className="dt-window-content" inert={!interactive}>{children}</div>
+				{/* inert hides it from assistive technology already; reading views only go by aria-hidden. */}
+				<div className="dt-window-content" inert={!interactive} aria-hidden={!interactive || undefined}>{children}</div>
 			</div>
 			{!interactive && (
 				<button type="button" className="dt-window-activate" aria-label={`Switch to ${name}`} onClick={onActivate} />
