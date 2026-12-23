@@ -37,7 +37,7 @@ export default {
 		viewSource: 'Broncode bekijken',
 		cv: {
 			eyebrow: 'CV',
-			headline: {lead: 'Senior Software Engineer', em: 'bouwt gedistribueerde systemen', tail: 'en platformen achter de schermen.', scale: 1.35},
+			headline: {lead: 'Senior Software Engineer', em: 'bouwt gedistribueerde systemen,', tail: 'platformen & alles achter de schermen.', scale: 1.5},
 			stats: [['jaren software opleveren', '10+'], ['lopende hobbyprojecten', 'de tel kwijt']],
 			work: 'Werkervaring',
 			education: 'Opleiding',
