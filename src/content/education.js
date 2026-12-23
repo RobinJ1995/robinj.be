@@ -9,7 +9,7 @@ export default [
 		description: {
 			en: `- 4th year Honours Degree Applied Computing
 				- Special Purpose Award in Social/Civic Engagement`,
-			nl: `- 4de jaar Honours Degree Applied Computing
+			nl: `- Vierde jaar Honours Degree Applied Computing
 				- Special Purpose Award in Social/Civic Engagement`,
 		},
 	},

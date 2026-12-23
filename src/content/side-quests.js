@@ -93,7 +93,7 @@ export default [
 				Linuxdistributies nabootsen en een zoekfunctie die verschillende (interne en externe)
 				zoekbronnen ondersteunt.
 
-				Dit is een hobbyproject waar ik in het middelbaar aan begonnen ben en waar ik nog altijd
+				Dit is een hobbyproject waar ik op de middelbare school aan begonnen ben en waar ik nog altijd
 				aan werk, op basis van feedback die gebruikers achterlaten in de Google Play Store of op
 				de GitHub-repository. De codebase is intussen wel een paar keer herschreven.`,
 		},

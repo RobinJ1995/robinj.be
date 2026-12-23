@@ -21,7 +21,7 @@ export default [
 
 				Winner *EU Digital Impact Organisation of the Year*`,
 			nl: `Teen-Turn wil tienermeisjes de kans geven om praktische ervaring met technologie op te
-				doen, zodat ze zichzelf in zulke loopbanen kunnen inbeelden en hun studiekeuze voor het
+				doen, zodat ze zichzelf in zulke loopbanen kunnen voorstellen en hun studiekeuze voor het
 				hoger onderwijs daarop kunnen afstemmen.
 
 				Winnaar *EU Digital Impact Organisation of the Year*`,

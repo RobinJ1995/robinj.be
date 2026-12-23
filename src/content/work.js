@@ -5,7 +5,7 @@ export default [
 		title: 'Senior Software Engineer',
 		company: 'Beeline',
 		logo: '/img/experience/beeline.webp',
-		type: {en: 'Full-time', nl: 'Voltijds'},
+		type: {en: 'Full-time', nl: 'Fulltime'},
 		location: {en: 'Dublin, Ireland (Remote)', nl: 'Dublin, Ierland (op afstand)'},
 		start: '2024-09',
 		end: '2026-09',
@@ -29,7 +29,7 @@ export default [
 		title: 'Senior Software Engineer',
 		company: 'Rapid7',
 		logo: '/img/experience/rapid7.webp',
-		type: {en: 'Full-time', nl: 'Voltijds'},
+		type: {en: 'Full-time', nl: 'Fulltime'},
 		location: {en: 'Dublin, Ireland (Remote)', nl: 'Dublin, Ierland (op afstand)'},
 		start: '2022-02',
 		end: '2023-10',
@@ -45,7 +45,7 @@ export default [
 				obtaining buy-in from stakeholders, and splitting the work up into highly parallelisable
 				tasks for the team to work on with clearly defined feature milestones for the project.`,
 			nl: `In het verlengde van mijn ervaring als *Software Engineer II* bij Rapid7 (zie
-				hieronder) nam ik als Senior Software Engineer de rol op van teamlead en Scrum Master
+				hieronder) vervulde ik als Senior Software Engineer de rol van teamlead en Scrum Master
 				van het sprintteam dat binnen het bedrijf verantwoordelijk was voor accountbeheer, RBAC
 				en platformintegratie.
 
@@ -62,7 +62,7 @@ export default [
 		title: 'Software Engineer II',
 		company: 'Rapid7',
 		logo: '/img/experience/rapid7.webp',
-		type: {en: 'Full-time', nl: 'Voltijds'},
+		type: {en: 'Full-time', nl: 'Fulltime'},
 		location: {en: 'Dublin, Ireland', nl: 'Dublin, Ierland'},
 		start: '2017-07',
 		end: '2022-02',
@@ -116,7 +116,7 @@ export default [
 		title: 'PHP Developer & Sysadmin',
 		company: 'Webtown',
 		logo: '/img/experience/webtown.webp',
-		type: {en: 'Full-time', nl: 'Voltijds'},
+		type: {en: 'Full-time', nl: 'Fulltime'},
 		location: {en: 'Letterkenny, Ireland', nl: 'Letterkenny, Ierland'},
 		start: '2016-09',
 		end: '2017-07',
@@ -135,8 +135,8 @@ export default [
 				- Search engine optimisation (SEO) on customers' websites
 				- Setup and maintenance of several different Linux servers running Debian, Ubuntu Server and CentOS. Most of these servers were running a standard LAMP (Linux + Apache + MariaDB + PHP) stack, with others running custom-built applications, internal tooling, and e-mail services.`,
 			nl: `Ontwikkeling van een op maat gebouwde beheer- en monitoringoplossing om veelvoorkomende
-				onderhoudstaken uit te voeren op 300+ klantwebsites en hun gezondheid en prestaties op te
-				volgen. Die websites waren elk gebouwd met uiteenlopende CMS'en en frameworks, dus
+				onderhoudstaken uit te voeren op 300+ klantwebsites en hun gezondheid en prestaties te
+				bewaken. Die websites waren elk gebouwd met uiteenlopende CMS'en en frameworks, dus
 				ontwikkelde ik voor elk van die CMS'en en frameworks ook plug-ins die op een veilige
 				manier rapporteren aan, en beheer toelaten door, het centrale beheer- en
 				monitoringsysteem.
@@ -144,7 +144,7 @@ export default [
 				Andere verantwoordelijkheden:
 
 				- Ontwikkeling van maatwerkfunctionaliteit voor CMS'en, als volledig eigen oplossing of als set plug-ins voor bestaande CMS'en zoals WordPress en WooCommerce
-				- Ontwikkeling van functionaliteit voor, en het oplossen van problemen met, het bestaande zoekertjessysteem van het bedrijf, gebouwd met het PHP-framework CodeIgniter
+				- Ontwikkeling van functionaliteit voor, en het oplossen van problemen met, het bestaande advertentiesysteem van het bedrijf, gebouwd met het PHP-framework CodeIgniter
 				- Zoekmachineoptimalisatie (SEO) op websites van klanten
 				- Opzet en onderhoud van verschillende Linux-servers met Debian, Ubuntu Server en CentOS. De meeste van die servers draaiden een standaard LAMP-stack (Linux + Apache + MariaDB + PHP); andere draaiden op maat gebouwde applicaties, interne tooling en e-maildiensten.`,
 		},
@@ -154,7 +154,7 @@ export default [
 		title: 'Node.js Developer',
 		company: 'CloudRanger',
 		logo: '/img/experience/cloudranger.webp',
-		type: {en: 'Full-time, college internship', nl: 'Voltijds, stage tijdens de opleiding'},
+		type: {en: 'Full-time, college internship', nl: 'Fulltime, stage tijdens de opleiding'},
 		location: {en: 'Letterkenny, Ireland', nl: 'Letterkenny, Ierland'},
 		start: '2016-03',
 		end: '2017-06',
@@ -166,8 +166,8 @@ export default [
 
 				CloudRanger later got acquired by Druva.`,
 			nl: `Ontwikkeling van een API-dienst met Node.js, Express en DynamoDB als database. Die API
-				werd gebruikt door een AngularJS-frontend en door een Scala-agent die instond voor de
-				koppeling met externe diensten en hardwaretoestellen, en gebruikte (naast de database)
+				werd gebruikt door een AngularJS-frontend en door een Scala-agent die verantwoordelijk was
+				voor de koppeling met externe diensten en hardwareapparaten, en gebruikte (naast de database)
 				Amazon S3 als opslag-backend.
 
 				CloudRanger werd later overgenomen door Druva.`,
@@ -178,7 +178,7 @@ export default [
 		title: 'Web Developer',
 		company: 'Heuvel-Folie-Serres',
 		logo: '/img/experience/heuvel-folie-serres.webp',
-		type: {en: 'Part-time, during high school & college', nl: 'Deeltijds, tijdens het middelbaar & de hogeschool'},
+		type: {en: 'Part-time, during high school & college', nl: 'Parttime, tijdens de middelbare school & de hogeschool'},
 		location: {en: 'Sint-Lenaarts, Belgium', nl: 'Sint-Lenaarts, België'},
 		start: '2010-08',
 		end: '2015-12',
@@ -201,10 +201,10 @@ export default [
 				foto's uploaden, die het CMS daarna verwerkt (verkleinen, comprimeren, watermerk
 				toevoegen, …).
 
-				Elke website werkt als een op zichzelf staande webapplicatie, maar waar gewenst werd
-				een beperkte integratie tussen de websites voorzien.
+				Elke website werkt als een op zichzelf staande webapplicatie, maar waar gewenst is
+				een beperkte integratie tussen de websites gerealiseerd.
 
-				Dit was mijn studentenjob tijdens het middelbaar en de hogeschool.`,
+				Dit was mijn bijbaan tijdens de middelbare school en de hogeschool.`,
 		},
 		tech: ['PHP', 'Laravel', 'MariaDB'],
 	},
