@@ -1672,6 +1672,9 @@ $restyle-transitions: ();
 	}
 
 	.editorial {
+		// The page's width less the padding of .ed-main. Firefox lays a printout out before
+		// it knows what cqi comes to and doesn't redo it, which cuts the headlines off.
+		--ed-display-room: calc(100vw - 40px);
 		height: auto !important;
 		overflow: visible !important;
 
