@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {CONTENT} from '../content';
+import {CONTENT, useContent} from '../content';
 import {parseMarkdown, inlineToText} from '../markdown';
 import EmailAddress from '../component/EmailAddress';
 
@@ -81,6 +81,7 @@ const NoOpenFiles = () => (
 
 const EditorApp = ({page, onNavigate, onToggleView, onClose = null}) => {
 	const git = useGitStats();
+	const {language} = useContent();
 	// A tab for each file viewed in this editor; closing one doesn't change the page.
 	const [tabs, setTabs] = useState([page]);
 	const file = tabs.includes(page) ? page : null;
@@ -114,7 +115,7 @@ const EditorApp = ({page, onNavigate, onToggleView, onClose = null}) => {
 				<EditorSidebar page={file} git={git} onOpen={openFile} />
 				<div style={{flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0}}>
 					<EditorTabs tabs={tabs} page={file} onNavigate={onNavigate} onCloseTab={closeTab} />
-					<div style={{flex: 1, overflow: 'hidden', position: 'relative'}}>
+					<div lang={language} data-localised={language} style={{flex: 1, overflow: 'hidden', position: 'relative'}}>
 						{file === 'whoami' && <EditorWhoami />}
 						{file === 'cv' && <EditorCV />}
 						{file === 'side-quests' && <EditorProjects />}
@@ -246,6 +247,7 @@ const useGitStats = () => {
 
 const EditorSidebar = ({page, git, onOpen}) => {
 	const filesRef = useRef(null);
+	const content = useContent();
 
 	// On a phone the file list is a strip that scrolls sideways: keep the open file in
 	// view, again once the fonts have loaded and widened the names.
@@ -272,7 +274,7 @@ const EditorSidebar = ({page, git, onOpen}) => {
 				</div>
 				<div style={{minWidth: 0}}>
 					<div style={{fontSize: 13, fontWeight: 600, color: 'var(--editor-text)'}}>{CONTENT.name}</div>
-					<div style={{fontSize: 11, color: 'var(--editor-dim)'}}>{CONTENT.location}</div>
+					<div lang={content.language} data-localised={content.language} style={{fontSize: 11, color: 'var(--editor-dim)'}}>{content.location}</div>
 				</div>
 			</div>
 
@@ -413,6 +415,7 @@ const Key = s => <span style={{color: 'var(--editor-kw)'}}>{s}</span>;
 
 const EditorWhoami = () => {
 	const [version, text] = useReadOnlyText('whoami.txt');
+	const content = useContent();
 	const prompt = (
 		<span>
 			<span style={{color: 'var(--editor-accent)'}}><Host /></span>
@@ -424,28 +427,28 @@ const EditorWhoami = () => {
 	return (
 		<div key={version} {...text} className={`${text.className} editor-whoami`} style={{height: '100%', overflowY: 'auto', background: 'var(--editor-surface)', padding: '24px 28px', lineHeight: 1.7}}>
 			<div>{prompt}<span>whoami</span></div>
-			<div style={{color: 'var(--editor-text)', marginBottom: 14}}>{CONTENT.name}</div>
+			<div style={{color: 'var(--editor-text)', marginBottom: 14}}>{content.name}</div>
 
 			<div>{prompt}<span>cat ~/.profile</span></div>
 			<pre style={{margin: '4px 0 16px', fontFamily: 'inherit', whiteSpace: 'pre-wrap', color: 'var(--editor-text)'}}>
 {`# ─────────────────────────────
-# ${CONTENT.name}
-# ${CONTENT.tagline}
+# ${content.name}
+# ${content.tagline}
 # ─────────────────────────────
-export ROLE="${CONTENT.role}"
-export LOCATION="${CONTENT.location}"
+export ROLE="${content.role}"
+export LOCATION="${content.location}"
 `}
 			</pre>
 
 			<div>{prompt}<span>fortune --about-me</span></div>
-			<div style={{color: 'var(--editor-text)', maxWidth: 700, marginBottom: 6}}>{CONTENT.bio[0]}</div>
-			<div style={{color: 'var(--editor-text)', maxWidth: 700, marginBottom: 18}}>{CONTENT.bio[1]}</div>
+			<div style={{color: 'var(--editor-text)', maxWidth: 700, marginBottom: 6}}>{content.bio[0]}</div>
+			<div style={{color: 'var(--editor-text)', maxWidth: 700, marginBottom: 18}}>{content.bio[1]}</div>
 
 			<div>{prompt}<span>ls -la ./contact</span></div>
 			<div style={{margin: '4px 0 16px', color: 'var(--editor-text)', whiteSpace: 'pre-wrap'}}>
-				<div>-rw-r--r--  robin  e-mail     <EmailAddress>{CONTENT.email}</EmailAddress></div>
-				<div>{`-rw-r--r--  robin  linkedin   ${CONTENT.linkedin}`}</div>
-				<div>{`-rw-r--r--  robin  github     ${CONTENT.github}`}</div>
+				<div>-rw-r--r--  robin  e-mail     <EmailAddress>{content.email}</EmailAddress></div>
+				<div>{`-rw-r--r--  robin  linkedin   ${content.linkedin}`}</div>
+				<div>{`-rw-r--r--  robin  github     ${content.github}`}</div>
 			</div>
 
 			<div>{prompt}<span className="editor-cursor">&nbsp;</span></div>
@@ -462,12 +465,14 @@ const markdownBody = (markdown, hang = 2) => parseMarkdown(markdown).flatMap((bl
 ]);
 
 const EditorCV = () => {
+	const content = useContent();
+	const {cv} = content.ui;
 	const lines = [];
-	lines.push(<>{H('#')} CV</>);
-	lines.push(<>{Com('> ' + CONTENT.bio[0])}</>);
+	lines.push(<>{H('#')} {cv.eyebrow}</>);
+	lines.push(<>{Com('> ' + content.bio[0])}</>);
 	lines.push('');
-	lines.push(<>{H('##')} Work Experience</>);
-	CONTENT.work.forEach(w => {
+	lines.push(<>{H('##')} {cv.work}</>);
+	content.work.forEach(w => {
 		lines.push('');
 		lines.push(<>{Sub('###')} {w.title} {Com('@')} <b>{w.company}</b> {Tag(`[${w.start} → ${w.end}]`)}</>);
 		lines.push(<>{Com(`  ${w.location} · ${w.type}`)}</>);
@@ -477,22 +482,22 @@ const EditorCV = () => {
 		}
 	});
 	lines.push('');
-	lines.push(<>{H('##')} Education</>);
-	CONTENT.education.forEach(e => {
+	lines.push(<>{H('##')} {cv.education}</>);
+	content.education.forEach(e => {
 		lines.push('');
 		lines.push(<>{Sub('###')} {e.degree} {Com('@')} <b>{e.school}</b> {Tag(`[${e.start} → ${e.end}]`)}</>);
 		lines.push(<>{Com(`  ${e.location}`)}</>);
 		markdownBody(e.description).forEach(line => lines.push(line));
 	});
 	lines.push('');
-	lines.push(<>{H('##')} Volunteering</>);
-	CONTENT.volunteering.forEach(v => {
+	lines.push(<>{H('##')} {cv.volunteering}</>);
+	content.volunteering.forEach(v => {
 		lines.push(<>  {H('-')} <b>{v.title}</b> {Com('@')} {v.org} {Tag(`[${v.start} → ${v.end}]`)} {Com(v.location)}</>);
 		markdownBody(v.description, 4).forEach(line => lines.push(line));
 	});
 	lines.push('');
-	lines.push(<>{H('##')} (Non-Programming) Languages</>);
-	CONTENT.languages.forEach(l => {
+	lines.push(<>{H('##')} {cv.languages}</>);
+	content.languages.forEach(l => {
 		lines.push(<>  {H('-')} <b>{l.name}</b>: {l.level}</>);
 	});
 
@@ -510,10 +515,11 @@ const foldedBlock = markdown => parseMarkdown(markdown).flatMap((block, i) => [
 ]);
 
 const EditorProjects = () => {
+	const content = useContent();
 	const Dash = <span style={{color: 'var(--editor-dim)'}}>-</span>;
 	const list = items => <>{items.map((t, j) => <React.Fragment key={j}>{j ? ', ' : '['}{Str(t)}</React.Fragment>)}]</>;
 	const lines = [];
-	CONTENT.projects.forEach((p, i) => {
+	content.projects.forEach((p, i) => {
 		if (i) {
 			lines.push('');
 		}
@@ -531,14 +537,15 @@ const EditorProjects = () => {
 };
 
 const EditorContact = () => {
+	const content = useContent();
 	const lines = [
-		<>{Com('# Hi!')}</>,
-		<>{Key('name')}: {Str(CONTENT.name)}</>,
-		<>{Key('location')}: {Str(CONTENT.location)}</>,
+		<>{Com(`# ${content.ui.contact.greeting}`)}</>,
+		<>{Key('name')}: {Str(content.name)}</>,
+		<>{Key('location')}: {Str(content.location)}</>,
 		<>{Key('channels')}:</>,
-		<>  {Key('- email')}: <span style={{color: 'var(--editor-str)'}}><EmailAddress>{CONTENT.email}</EmailAddress></span></>,
-		<>  {Key('- linkedin')}: {Str(`https://${CONTENT.linkedin}`)}</>,
-		<>  {Key('- github')}: {Str(`https://${CONTENT.github}`)}</>,
+		<>  {Key('- email')}: <span style={{color: 'var(--editor-str)'}}><EmailAddress>{content.email}</EmailAddress></span></>,
+		<>  {Key('- linkedin')}: {Str(`https://${content.linkedin}`)}</>,
+		<>  {Key('- github')}: {Str(`https://${content.github}`)}</>,
 	];
 	return <CodePane name="contact.yml" lines={lines} />;
 };

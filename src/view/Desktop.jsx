@@ -3,6 +3,7 @@ import {flushSync} from 'react-dom';
 import Window, {CloseIcon, fitGeometry, refitGeometry, dockOverlap} from './Window';
 import {runAdhd} from './adhd';
 import {useScrollAway, useUnderDock, useDocumentScroll} from './pageScroll';
+import {useLanguage, setLanguage} from '../language';
 
 const ORDER = ['site', 'source', 'console', 'video'];
 // Always in the dock; other apps only while they run.
@@ -151,6 +152,9 @@ const ACCENTS = ['blue', 'green', 'yellow', 'red', 'purple'];
 
 // The website, editor and terminal's font; see the font tokens in App.scss.
 const FONTS = [{value: 'default', label: 'Default Font'}, {value: 'dyslexic', label: 'Dyslexic Font'}];
+
+// The CV's language, each in its own words; the desktop itself stays in English.
+const LANGUAGE_NAMES = [{value: 'en', label: 'English'}, {value: 'nl', label: 'Nederlands'}];
 
 const capitalise = word => word[0].toUpperCase() + word.slice(1);
 
@@ -317,6 +321,7 @@ const QuickSettings = ({ref}) => {
 	const [theme, chooseTheme] = usePreference('theme', 'auto');
 	const [accent, chooseAccent] = usePreference('accent', 'green');
 	const [font, chooseFont] = usePreference('font', 'default');
+	const language = useLanguage();
 
 	return (
 		<div ref={ref} className="dt-quick-settings" role="dialog" aria-label="System menu">
@@ -326,6 +331,8 @@ const QuickSettings = ({ref}) => {
 				options={ACCENTS.map(value => ({value, label: capitalise(value), title: capitalise(value)}))} />
 			<Switch label="Font" value={font} onChange={chooseFont}
 				options={FONTS.map(({value, label}) => ({value, label, content: <span>{label}</span>}))} />
+			<Switch label="Language" value={language} onChange={setLanguage}
+				options={LANGUAGE_NAMES.map(({value, label}) => ({value, label, content: <span lang={value}>{label}</span>}))} />
 		</div>
 	);
 };

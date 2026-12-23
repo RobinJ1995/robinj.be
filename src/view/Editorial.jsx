@@ -1,6 +1,6 @@
 import React, {useRef, useEffect} from 'react';
 import {PAGES} from '../constants';
-import {CONTENT} from '../content';
+import {useContent} from '../content';
 import {parseMarkdown} from '../markdown';
 import EmailAddress from '../component/EmailAddress';
 
@@ -11,6 +11,7 @@ const SERIF = 'var(--ed-serif)';
 const INSET_TOP = 'var(--ed-inset-top, 0px)';
 
 const EditorialApp = ({page, onNavigate, onToggleView, print = false}) => {
+	const {language} = useContent();
 	const viewSource = <ViewSourceToggle page={page} onToggleView={onToggleView} />;
 	const rootRef = useRef(null);
 	const mainRef = useRef(null);
@@ -23,7 +24,7 @@ const EditorialApp = ({page, onNavigate, onToggleView, print = false}) => {
 	}, [page]);
 
 	return (
-		<div ref={rootRef} className="editorial" style={{
+		<div ref={rootRef} className="editorial" lang={language} data-localised={language} style={{
 		background: 'var(--ed-bg)', color: 'var(--ed-text)',
 		fontFamily: 'var(--ed-sans)',
 		minHeight: '100%', width: '100%', display: 'flex',
@@ -53,75 +54,84 @@ export const EditorialPrint = ({onNavigate, onToggleView}) => MENU.map(p => (
 	</div>
 ));
 
-const EdNav = ({page, onNavigate, print}) => (
-	<nav className="ed-nav" style={{display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4}}>
-		{MENU.map(p => {
-			const nums = {cv: '01', 'side-quests': '02', contact: '03'};
-			const active = page === p.name;
-			return (
-				<a key={p.name} href={print ? `#${printAnchor(p.name)}` : p.url} aria-label={p.title}
-					aria-current={active ? 'page' : undefined}
-					onClick={print ? undefined : e => onNavigate(p.name, e)}
-					className="ed-nav-item"
-					style={{
-						textDecoration: 'none', textAlign: 'left', padding: '10px 0',
-						display: 'flex', alignItems: 'baseline', gap: 14,
-						color: active ? 'var(--ed-text)' : 'var(--ed-dim)',
-						borderBottom: '1px solid var(--ed-rule)',
-						fontSize: 16, letterSpacing: '-0.005em',
-						transition: 'color .2s, padding .2s',
-					}}>
-					<span aria-hidden="true" style={{
-						fontSize: 11, fontVariantNumeric: 'tabular-nums',
-						color: active ? 'var(--ed-accent)' : 'var(--ed-dim)', fontFamily: MONO,
-					}}>{nums[p.name]}</span>
-					<span style={{fontWeight: active ? 600 : 400}}>{p.title}</span>
-					{active && <span aria-hidden="true" className="ed-nav-marker" style={{
-						marginLeft: 'auto', width: 16, height: 1, background: 'var(--ed-accent)', alignSelf: 'center',
-					}} />}
-				</a>
-			);
-		})}
-	</nav>
-);
+const EdNav = ({page, onNavigate, print}) => {
+	const {ui} = useContent();
 
-const EdSidebar = ({page, onNavigate, print}) => (
-	<aside className="ed-sidebar" style={{
-		width: 320, flexShrink: 0, padding: `calc(56px + ${INSET_TOP}) 36px 40px`,
-		borderRight: '1px solid var(--ed-rule)',
-		position: 'sticky', top: 0, alignSelf: 'flex-start', height: '100vh',
-		display: 'flex', flexDirection: 'column', gap: 28,
-	}}>
-		<div className="ed-profile" style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 18}}>
-			<div className="ed-avatar" style={{
-				flexShrink: 0, width: 132, height: 132, borderRadius: '50%', overflow: 'hidden',
-				boxShadow: '0 1px 0 var(--ed-faint), 0 10px 30px rgba(0,0,0,.18)',
-				border: '1px solid var(--ed-rule)',
-			}}>
-				<img src="/img/me.webp" alt={CONTENT.name} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
-			</div>
-			<div>
-				<div className="ed-name" style={{fontFamily: SERIF, fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em', fontWeight: 500}}>
-					{CONTENT.name}
+	return (
+		<nav className="ed-nav" style={{display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4}}>
+			{MENU.map(p => {
+				const nums = {cv: '01', 'side-quests': '02', contact: '03'};
+				const active = page === p.name;
+				const title = ui.pageTitles[p.name] ?? p.title;
+				return (
+					<a key={p.name} href={print ? `#${printAnchor(p.name)}` : p.url} aria-label={title}
+						aria-current={active ? 'page' : undefined}
+						onClick={print ? undefined : e => onNavigate(p.name, e)}
+						className="ed-nav-item"
+						style={{
+							textDecoration: 'none', textAlign: 'left', padding: '10px 0',
+							display: 'flex', alignItems: 'baseline', gap: 14,
+							color: active ? 'var(--ed-text)' : 'var(--ed-dim)',
+							borderBottom: '1px solid var(--ed-rule)',
+							fontSize: 16, letterSpacing: '-0.005em',
+							transition: 'color .2s, padding .2s',
+						}}>
+						<span aria-hidden="true" style={{
+							fontSize: 11, fontVariantNumeric: 'tabular-nums',
+							color: active ? 'var(--ed-accent)' : 'var(--ed-dim)', fontFamily: MONO,
+						}}>{nums[p.name]}</span>
+						<span style={{fontWeight: active ? 600 : 400}}>{title}</span>
+						{active && <span aria-hidden="true" className="ed-nav-marker" style={{
+							marginLeft: 'auto', width: 16, height: 1, background: 'var(--ed-accent)', alignSelf: 'center',
+						}} />}
+					</a>
+				);
+			})}
+		</nav>
+	);
+};
+
+const EdSidebar = ({page, onNavigate, print}) => {
+	const content = useContent();
+
+	return (
+		<aside className="ed-sidebar" style={{
+			width: 320, flexShrink: 0, padding: `calc(56px + ${INSET_TOP}) 36px 40px`,
+			borderRight: '1px solid var(--ed-rule)',
+			position: 'sticky', top: 0, alignSelf: 'flex-start', height: '100vh',
+			display: 'flex', flexDirection: 'column', gap: 28,
+		}}>
+			<div className="ed-profile" style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 18}}>
+				<div className="ed-avatar" style={{
+					flexShrink: 0, width: 132, height: 132, borderRadius: '50%', overflow: 'hidden',
+					boxShadow: '0 1px 0 var(--ed-faint), 0 10px 30px rgba(0,0,0,.18)',
+					border: '1px solid var(--ed-rule)',
+				}}>
+					<img src="/img/me.webp" alt={content.name} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
 				</div>
-				<div style={{marginTop: 8, fontSize: 13, color: 'var(--ed-dim)', fontStyle: 'italic', fontFamily: SERIF}}>
-					{CONTENT.tagline}
+				<div>
+					<div className="ed-name" style={{fontFamily: SERIF, fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em', fontWeight: 500}}>
+						{content.name}
+					</div>
+					<div style={{marginTop: 8, fontSize: 13, color: 'var(--ed-dim)', fontStyle: 'italic', fontFamily: SERIF}}>
+						{content.tagline}
+					</div>
 				</div>
 			</div>
-		</div>
 
-		<EdNav page={page} onNavigate={onNavigate} print={print} />
+			<EdNav page={page} onNavigate={onNavigate} print={print} />
 
-		<div className="ed-sidebar-footer" style={{marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--ed-dim)'}}>
-			<div className="ed-contact-link">✉ <EmailAddress>{CONTENT.email}</EmailAddress></div>
-			<a className="ed-contact-link" href={`https://${CONTENT.linkedin}`} style={{color: 'inherit', textDecoration: 'none'}}>↗ {CONTENT.linkedin}</a>
-			<a className="ed-contact-link" href={`https://${CONTENT.github}`} style={{color: 'inherit', textDecoration: 'none'}}>↗ {CONTENT.github}</a>
-			<div style={{marginTop: 14, fontFamily: MONO, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase'}}>
-				Based in {CONTENT.location}
+			<div className="ed-sidebar-footer" style={{marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--ed-dim)'}}>
+				<div className="ed-contact-link">✉ <EmailAddress>{content.email}</EmailAddress></div>
+				<a className="ed-contact-link" href={`https://${content.linkedin}`} style={{color: 'inherit', textDecoration: 'none'}}>↗ {content.linkedin}</a>
+				<a className="ed-contact-link" href={`https://${content.github}`} style={{color: 'inherit', textDecoration: 'none'}}>↗ {content.github}</a>
+				<div style={{marginTop: 14, fontFamily: MONO, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase'}}>
+					{content.ui.basedIn} {content.location}
+				</div>
 			</div>
-		</div>
-	</aside>
-);
+		</aside>
+	);
+};
 
 const EdEyebrow = ({children, toggle = null}) => (
 	<div className="hide-for-print" style={{display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18}}>
@@ -133,20 +143,25 @@ const EdEyebrow = ({children, toggle = null}) => (
 	</div>
 );
 
-const ViewSourceToggle = ({page, onToggleView}) => (
-	<a href={`/${page}/source`} onClick={onToggleView}
-		title="View source" aria-label="View source" className="ed-source-toggle"
-		style={{
-			display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-			height: 22, padding: '0 10px', borderRadius: 999,
-			border: '1px solid var(--ed-rule)', background: 'var(--ed-surface)',
-			fontFamily: MONO, fontSize: 11, fontWeight: 600, lineHeight: 1,
-			color: 'var(--ed-dim)', textDecoration: 'none',
-		}}>&lt;/&gt;</a>
-);
+const ViewSourceToggle = ({page, onToggleView}) => {
+	const {ui} = useContent();
 
-const EdDisplay = ({children, size = 64}) => (
+	return (
+		<a href={`/${page}/source`} onClick={onToggleView}
+			title={ui.viewSource} aria-label={ui.viewSource} className="ed-source-toggle"
+			style={{
+				display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+				height: 22, padding: '0 10px', borderRadius: 999,
+				border: '1px solid var(--ed-rule)', background: 'var(--ed-surface)',
+				fontFamily: MONO, fontSize: 11, fontWeight: 600, lineHeight: 1,
+				color: 'var(--ed-dim)', textDecoration: 'none',
+			}}>&lt;/&gt;</a>
+	);
+};
+
+const EdDisplay = ({children, size = 64, scale = null}) => (
 	<h1 className="ed-display" style={{
+		...(scale && {'--ed-display-scale': scale}),
 		fontFamily: SERIF, fontWeight: 400, fontSize: size, lineHeight: 0.98,
 		letterSpacing: '-0.02em', margin: 0, color: 'var(--ed-text)',
 	}}>{children}</h1>
@@ -181,7 +196,7 @@ const EdWorkRow = ({item, last}) => (
 	}}>
 		<div className="ed-dates" style={{fontFamily: MONO, fontSize: 11.5, color: 'var(--ed-dim)', fontVariantNumeric: 'tabular-nums', paddingTop: 4}}>
 			<div>{item.start}</div>
-			<div style={{color: item.end === 'Present' ? 'var(--ed-accent)' : 'var(--ed-dim)'}}>↓</div>
+			<div style={{color: item.current ? 'var(--ed-accent)' : 'var(--ed-dim)'}}>↓</div>
 			<div>{item.end}</div>
 		</div>
 		{/* Empty slot keeps the text aligned with rows that have a logo. */}
@@ -212,72 +227,78 @@ const EdWorkRow = ({item, last}) => (
 	</div>
 );
 
-const EdCV = ({toggle}) => (
-	<div style={{maxWidth: 780, display: 'flex', flexDirection: 'column', gap: 56}}>
-		<header style={{display: 'flex', flexDirection: 'column', gap: 22}}>
-			<EdEyebrow toggle={toggle}>CV</EdEyebrow>
-			<EdDisplay>
-				Senior Software Engineer<br />
-				<em style={{fontStyle: 'italic', color: 'var(--ed-dim)'}}>building distributed systems,</em><br />
-				platforms &amp; the hidden bits.
-			</EdDisplay>
-			<p style={{margin: 0, maxWidth: 620, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>{CONTENT.bio[1]}</p>
-			<div className="ed-stats" style={{display: 'flex', gap: 24, fontSize: 13, color: 'var(--ed-dim)', marginTop: 4}}>
-				<span>years shipping software: <b style={{color: 'var(--ed-text)', fontWeight: 500}}>10+</b></span>
-				<span>current side-projects: <b style={{color: 'var(--ed-text)', fontWeight: 500}}>lost count</b></span>
-			</div>
-		</header>
+const EdCV = ({toggle}) => {
+	const content = useContent();
+	const {cv} = content.ui;
 
-		<section>
-			<SectionHead title="Work Experience" />
-			<div style={{display: 'flex', flexDirection: 'column'}}>
-				{CONTENT.work.map((w, i) => <EdWorkRow key={i} item={w} last={i === CONTENT.work.length - 1} />)}
-			</div>
-		</section>
+	return (
+		<div style={{maxWidth: 780, display: 'flex', flexDirection: 'column', gap: 56}}>
+			<header style={{display: 'flex', flexDirection: 'column', gap: 22}}>
+				<EdEyebrow toggle={toggle}>{cv.eyebrow}</EdEyebrow>
+				<EdDisplay scale={cv.headline.scale}>
+					{cv.headline.lead}<br />
+					<em style={{fontStyle: 'italic', color: 'var(--ed-dim)'}}>{cv.headline.em}</em><br />
+					{cv.headline.tail}
+				</EdDisplay>
+				<p style={{margin: 0, maxWidth: 620, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>{content.bio[1]}</p>
+				<div className="ed-stats" style={{display: 'flex', gap: 24, fontSize: 13, color: 'var(--ed-dim)', marginTop: 4}}>
+					{cv.stats.map(([label, value]) => (
+						<span key={label}>{label}: <b style={{color: 'var(--ed-text)', fontWeight: 500}}>{value}</b></span>
+					))}
+				</div>
+			</header>
 
-		<section>
-			<SectionHead title="Education" />
-			{CONTENT.education.map((e, i) => (
-				<div key={i} className="ed-education-row" style={{
-					display: 'grid', gridTemplateColumns: '90px 1fr auto', padding: '18px 0', gap: 24,
-					borderTop: '1px solid var(--ed-rule)',
-					borderBottom: i === CONTENT.education.length - 1 ? '1px solid var(--ed-rule)' : 'none',
-					alignItems: 'baseline',
-				}}>
-					<div className="ed-dates" style={{fontFamily: MONO, fontSize: 12, color: 'var(--ed-dim)', fontVariantNumeric: 'tabular-nums'}}>
-						<div>{e.start}</div>
-						<div>↓</div>
-						<div>{e.end}</div>
-					</div>
-					<div>
-						<div style={{fontFamily: SERIF, fontSize: 20, lineHeight: 1.2}}>{e.degree}</div>
-						<div style={{fontSize: 13, color: 'var(--ed-dim)', marginTop: 4}}>
-							{e.school} · {e.location}
+			<section>
+				<SectionHead title={cv.work} />
+				<div style={{display: 'flex', flexDirection: 'column'}}>
+					{content.work.map((w, i) => <EdWorkRow key={i} item={w} last={i === content.work.length - 1} />)}
+				</div>
+			</section>
+
+			<section>
+				<SectionHead title={cv.education} />
+				{content.education.map((e, i) => (
+					<div key={i} className="ed-education-row" style={{
+						display: 'grid', gridTemplateColumns: '90px 1fr auto', padding: '18px 0', gap: 24,
+						borderTop: '1px solid var(--ed-rule)',
+						borderBottom: i === content.education.length - 1 ? '1px solid var(--ed-rule)' : 'none',
+						alignItems: 'baseline',
+					}}>
+						<div className="ed-dates" style={{fontFamily: MONO, fontSize: 12, color: 'var(--ed-dim)', fontVariantNumeric: 'tabular-nums'}}>
+							<div>{e.start}</div>
+							<div>↓</div>
+							<div>{e.end}</div>
 						</div>
-						<Prose markdown={e.description} />
+						<div>
+							<div style={{fontFamily: SERIF, fontSize: 20, lineHeight: 1.2}}>{e.degree}</div>
+							<div style={{fontSize: 13, color: 'var(--ed-dim)', marginTop: 4}}>
+								{e.school} · {e.location}
+							</div>
+							<Prose markdown={e.description} />
+						</div>
 					</div>
-				</div>
-			))}
-		</section>
+				))}
+			</section>
 
-		<section>
-			<SectionHead title="Volunteering" />
-			<div style={{display: 'flex', flexDirection: 'column'}}>
-				{CONTENT.volunteering.map((v, i) => <EdWorkRow key={i} item={{...v, company: v.org}} last={i === CONTENT.volunteering.length - 1} />)}
-			</div>
-		</section>
-
-		<section>
-			<SectionHead title="(Non-Programming) Languages" />
-			{CONTENT.languages.map((l, i) => (
-				<div key={i} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '16px 0', borderTop: '1px solid var(--ed-rule)'}}>
-					<div style={{fontFamily: SERIF, fontSize: 22}}>{l.name}</div>
-					<div style={{fontSize: 12, color: 'var(--ed-dim)', textAlign: 'right'}}>{l.level}</div>
+			<section>
+				<SectionHead title={cv.volunteering} />
+				<div style={{display: 'flex', flexDirection: 'column'}}>
+					{content.volunteering.map((v, i) => <EdWorkRow key={i} item={{...v, company: v.org}} last={i === content.volunteering.length - 1} />)}
 				</div>
-			))}
-		</section>
-	</div>
-);
+			</section>
+
+			<section>
+				<SectionHead title={cv.languages} />
+				{content.languages.map((l, i) => (
+					<div key={i} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '16px 0', borderTop: '1px solid var(--ed-rule)'}}>
+						<div style={{fontFamily: SERIF, fontSize: 22}}>{l.name}</div>
+						<div style={{fontSize: 12, color: 'var(--ed-dim)', textAlign: 'right'}}>{l.level}</div>
+					</div>
+				))}
+			</section>
+		</div>
+	);
+};
 
 const Inline = ({nodes}) => nodes.map((n, i) => (typeof n === 'string'
 	? <React.Fragment key={i}>{n}</React.Fragment>
@@ -291,119 +312,136 @@ const Prose = ({markdown}) => parseMarkdown(markdown).map((block, i) => (block.t
 		<Inline nodes={block.inline} />
 	</p>));
 
-const EdProjects = ({toggle}) => (
-	<div style={{maxWidth: 780, display: 'flex', flexDirection: 'column', gap: 48}}>
-		<header style={{display: 'flex', flexDirection: 'column', gap: 18}}>
-			<EdEyebrow toggle={toggle}>Side Quests</EdEyebrow>
-			<EdDisplay>
-				Things I built<br />
-				<em style={{fontStyle: 'italic', color: 'var(--ed-dim)'}}>because I wanted to.</em>
-			</EdDisplay>
-			<p style={{margin: 0, maxWidth: 580, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>
-				A few side-projects that escaped the "weekend experiment" bin and ended up running somewhere.
-			</p>
-		</header>
+const EdProjects = ({toggle}) => {
+	const content = useContent();
+	const {projects} = content.ui;
 
-		<div style={{display: 'flex', flexDirection: 'column', gap: 28}}>
-			{CONTENT.projects.map((p, i) => (
-				<article key={i} className="ed-project-card" style={{
-					display: 'grid', gridTemplateColumns: '140px 1fr', gap: 28, padding: 28,
-					background: 'var(--ed-surface)', border: '1px solid var(--ed-rule)', borderRadius: 16,
-				}}>
-					<div className="ed-project-logo" style={{
-						width: 140, height: 140, borderRadius: 12, overflow: 'hidden',
-						background: 'var(--ed-bg)', border: '1px solid var(--ed-rule)',
-						display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18,
+	return (
+		<div style={{maxWidth: 780, display: 'flex', flexDirection: 'column', gap: 48}}>
+			<header style={{display: 'flex', flexDirection: 'column', gap: 18}}>
+				<EdEyebrow toggle={toggle}>{projects.eyebrow}</EdEyebrow>
+				<EdDisplay>
+					{projects.headline.lead}<br />
+					<em style={{fontStyle: 'italic', color: 'var(--ed-dim)'}}>{projects.headline.em}</em>
+				</EdDisplay>
+				<p style={{margin: 0, maxWidth: 580, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>
+					{projects.intro}
+				</p>
+			</header>
+
+			<div style={{display: 'flex', flexDirection: 'column', gap: 28}}>
+				{content.projects.map((p, i) => (
+					<article key={i} className="ed-project-card" style={{
+						display: 'grid', gridTemplateColumns: '140px 1fr', gap: 28, padding: 28,
+						background: 'var(--ed-surface)', border: '1px solid var(--ed-rule)', borderRadius: 16,
 					}}>
-						<img src={p.logo} alt={p.name} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block'}} />
-					</div>
-					<div style={{minWidth: 0}}>
-						<div className="ed-project-head" style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12}}>
-							<h3 style={{margin: 0, fontFamily: SERIF, fontSize: 28, fontWeight: 500, letterSpacing: '-0.01em'}}>{p.name}</h3>
-							<a href={`https://${p.url}`} className="ed-project-url" style={{
-								fontFamily: MONO, fontSize: 11, color: 'var(--ed-accent)',
-								textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0,
-							}}>↗ {p.url}</a>
+						<div className="ed-project-logo" style={{
+							width: 140, height: 140, borderRadius: 12, overflow: 'hidden',
+							background: 'var(--ed-bg)', border: '1px solid var(--ed-rule)',
+							display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18,
+						}}>
+							<img src={p.logo} alt={p.name} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block'}} />
 						</div>
-						<div style={{fontSize: 14, color: 'var(--ed-dim)', fontStyle: 'italic', marginTop: 4}}>{p.tagline}</div>
-						<Prose markdown={p.description} />
-						<TechChips tech={p.tech} />
-						{p.integrations && <TechChips tech={p.integrations} label="Integration with:" />}
-					</div>
-				</article>
-			))}
+						<div style={{minWidth: 0}}>
+							<div className="ed-project-head" style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12}}>
+								<h3 style={{margin: 0, fontFamily: SERIF, fontSize: 28, fontWeight: 500, letterSpacing: '-0.01em'}}>{p.name}</h3>
+								<a href={`https://${p.url}`} className="ed-project-url" style={{
+									fontFamily: MONO, fontSize: 11, color: 'var(--ed-accent)',
+									textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0,
+								}}>↗ {p.url}</a>
+							</div>
+							<div style={{fontSize: 14, color: 'var(--ed-dim)', fontStyle: 'italic', marginTop: 4}}>{p.tagline}</div>
+							<Prose markdown={p.description} />
+							<TechChips tech={p.tech} />
+							{p.integrations && <TechChips tech={p.integrations} label={projects.integrations} />}
+						</div>
+					</article>
+				))}
+			</div>
 		</div>
-	</div>
-);
+	);
+};
 
-const EdContact = ({toggle}) => (
-	<div style={{maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 40}}>
-		<header style={{display: 'flex', flexDirection: 'column', gap: 18}}>
-			<EdEyebrow toggle={toggle}>Get in touch</EdEyebrow>
-			<EdDisplay>
-				Where to <em style={{fontStyle: 'italic', color: 'var(--ed-accent)'}}>find me</em>.
-			</EdDisplay>
-			<p style={{margin: 0, maxWidth: 580, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>
-				<span className="hide-for-print">My CV and a page describing some of the projects I have worked on can be accessed from the menu. </span>
-				If you wish to contact me, you can do so either via e&#8209;mail or on LinkedIn.
-			</p>
-		</header>
+const EdContact = ({toggle}) => {
+	const {contact} = useContent().ui;
 
-		<div style={{display: 'flex', flexDirection: 'column', gap: 0}}>
-			<ContactLinks />
+	return (
+		<div style={{maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 40}}>
+			<header style={{display: 'flex', flexDirection: 'column', gap: 18}}>
+				<EdEyebrow toggle={toggle}>{contact.eyebrow}</EdEyebrow>
+				<EdDisplay>
+					{contact.headline.lead}<em style={{fontStyle: 'italic', color: 'var(--ed-accent)'}}>{contact.headline.em}</em>{contact.headline.tail}
+				</EdDisplay>
+				<p style={{margin: 0, maxWidth: 580, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>
+					<span className="hide-for-print">{contact.menu}</span>
+					{contact.intro}
+				</p>
+			</header>
+
+			<div style={{display: 'flex', flexDirection: 'column', gap: 0}}>
+				<ContactLinks />
+			</div>
 		</div>
-	</div>
-);
+	);
+};
 
-const ContactLinks = () => (
-	<>
-		{/* Not an <a>, so the address stays out of the static HTML. */}
-		<div className="ed-row ed-contact-row" style={contactRowStyle(false)}>
-			<div style={contactLabelStyle}>E-mail</div>
-			<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}><EmailAddress>{CONTENT.email}</EmailAddress></div>
-			<div style={{color: 'var(--ed-accent)', fontSize: 14}}>↗</div>
-		</div>
-		<a className="ed-row ed-contact-row" href={`https://${CONTENT.linkedin}`} style={contactRowStyle(false)}>
-			<div style={contactLabelStyle}>LinkedIn</div>
-			<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{CONTENT.linkedin}</div>
-			<div style={{color: 'var(--ed-accent)', fontSize: 14}}>↗</div>
-		</a>
-		<a className="ed-row ed-contact-row" href={`https://${CONTENT.github}`} style={contactRowStyle(true)}>
-			<div style={contactLabelStyle}>GitHub</div>
-			<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{CONTENT.github}</div>
-			<div style={{color: 'var(--ed-accent)', fontSize: 14}}>↗</div>
-		</a>
-	</>
-);
+const ContactLinks = () => {
+	const content = useContent();
+
+	return (
+		<>
+			{/* Not an <a>, so the address stays out of the static HTML. */}
+			<div className="ed-row ed-contact-row" style={contactRowStyle(false)}>
+				<div style={contactLabelStyle}>E-mail</div>
+				<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}><EmailAddress>{content.email}</EmailAddress></div>
+				<div style={{color: 'var(--ed-accent)', fontSize: 14}}>↗</div>
+			</div>
+			<a className="ed-row ed-contact-row" href={`https://${content.linkedin}`} style={contactRowStyle(false)}>
+				<div style={contactLabelStyle}>LinkedIn</div>
+				<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{content.linkedin}</div>
+				<div style={{color: 'var(--ed-accent)', fontSize: 14}}>↗</div>
+			</a>
+			<a className="ed-row ed-contact-row" href={`https://${content.github}`} style={contactRowStyle(true)}>
+				<div style={contactLabelStyle}>GitHub</div>
+				<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{content.github}</div>
+				<div style={{color: 'var(--ed-accent)', fontSize: 14}}>↗</div>
+			</a>
+		</>
+	);
+};
 
 // The rendered side of whoami.txt: who, what and where, then how to reach me.
-const EdWhoami = ({toggle}) => (
-	<div style={{maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 40}}>
-		<header style={{display: 'flex', flexDirection: 'column', gap: 18}}>
-			<EdEyebrow toggle={toggle}>whoami</EdEyebrow>
-			<EdDisplay>{CONTENT.name}</EdDisplay>
-			<p style={{margin: 0, fontFamily: SERIF, fontSize: 20, fontStyle: 'italic', color: 'var(--ed-dim)'}}>{CONTENT.tagline}</p>
-		</header>
+const EdWhoami = ({toggle}) => {
+	const content = useContent();
 
-		<div style={{display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 620, fontSize: 16, lineHeight: 1.6}}>
-			{CONTENT.bio.map((paragraph, i) => <p key={i} style={{margin: 0}}>{paragraph}</p>)}
-		</div>
+	return (
+		<div style={{maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 40}}>
+			<header style={{display: 'flex', flexDirection: 'column', gap: 18}}>
+				<EdEyebrow toggle={toggle}>whoami</EdEyebrow>
+				<EdDisplay>{content.name}</EdDisplay>
+				<p style={{margin: 0, fontFamily: SERIF, fontSize: 20, fontStyle: 'italic', color: 'var(--ed-dim)'}}>{content.tagline}</p>
+			</header>
 
-		<div style={{display: 'flex', flexDirection: 'column', gap: 0}}>
-			<div className="ed-row" style={contactRowStyle(false)}>
-				<div style={contactLabelStyle}>Role</div>
-				<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{CONTENT.role}</div>
-				<div />
+			<div style={{display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 620, fontSize: 16, lineHeight: 1.6}}>
+				{content.bio.map((paragraph, i) => <p key={i} style={{margin: 0}}>{paragraph}</p>)}
 			</div>
-			<div className="ed-row" style={contactRowStyle(false)}>
-				<div style={contactLabelStyle}>Based in</div>
-				<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{CONTENT.location}</div>
-				<div />
+
+			<div style={{display: 'flex', flexDirection: 'column', gap: 0}}>
+				<div className="ed-row" style={contactRowStyle(false)}>
+					<div style={contactLabelStyle}>{content.ui.whoami.role}</div>
+					<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{content.role}</div>
+					<div />
+				</div>
+				<div className="ed-row" style={contactRowStyle(false)}>
+					<div style={contactLabelStyle}>{content.ui.whoami.basedIn}</div>
+					<div className="ed-row-value" style={{fontFamily: SERIF, fontSize: 24}}>{content.location}</div>
+					<div />
+				</div>
+				<ContactLinks />
 			</div>
-			<ContactLinks />
 		</div>
-	</div>
-);
+	);
+};
 
 const contactRowStyle = last => ({
 	display: 'grid', gridTemplateColumns: '120px 1fr auto', gap: 24, padding: '24px 0',
@@ -416,17 +454,21 @@ const contactLabelStyle = {
 	letterSpacing: '0.1em', textTransform: 'uppercase',
 };
 
-const EdNotFound = ({onNavigate}) => (
-	<div style={{maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 18}}>
-		<EdEyebrow>[404] Not Found</EdEyebrow>
-		<div aria-hidden="true" className="ed-shrug" style={{fontSize: 250, lineHeight: 1}}>🤷‍♂️</div>
-		<p style={{margin: 0, maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>
-			The page you requested does not exist.
-		</p>
-		<a href="/" onClick={e => onNavigate('cv', e)} style={{
-			fontFamily: MONO, fontSize: 13, color: 'var(--ed-accent)', textDecoration: 'none', marginTop: 4,
-		}}>↗ back to the home page</a>
-	</div>
-);
+const EdNotFound = ({onNavigate}) => {
+	const {ui} = useContent();
+
+	return (
+		<div style={{maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 18}}>
+			<EdEyebrow>{ui.pageTitles[404]}</EdEyebrow>
+			<div aria-hidden="true" className="ed-shrug" style={{fontSize: 250, lineHeight: 1}}>🤷‍♂️</div>
+			<p style={{margin: 0, maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: 'var(--ed-dim)'}}>
+				{ui.notFound.text}
+			</p>
+			<a href="/" onClick={e => onNavigate('cv', e)} style={{
+				fontFamily: MONO, fontSize: 13, color: 'var(--ed-accent)', textDecoration: 'none', marginTop: 4,
+			}}>↗ {ui.notFound.home}</a>
+		</div>
+	);
+};
 
 export default EditorialApp;

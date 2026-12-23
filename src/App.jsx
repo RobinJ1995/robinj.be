@@ -1,6 +1,8 @@
 import React, {useState, useEffect, useRef} from 'react';
 import './style/App.scss';
 import {PAGES} from './constants';
+import {DEFAULT_LANGUAGE, useLanguage} from './language';
+import {contentFor} from './content';
 import EditorialApp, {EditorialPrint} from './view/Editorial';
 import EditorApp, {BlankEditor} from './view/Editor';
 import Desktop from './view/Desktop';
@@ -25,10 +27,10 @@ const findPage = name => Object.values(PAGES).find(p => p.name === name);
 
 // Also used by the prerenderer (entry-server) so static <title> tags match the client's.
 // A page's source view shares its title, as it does its URL.
-export const pageTitle = path => {
+export const pageTitle = (path, language = DEFAULT_LANGUAGE) => {
 	const page = findPage(parsePage(path)) || Object.values(PAGES).find(p => p['404']);
 
-	return `${page.title} • Robin Jacobs`;
+	return `${contentFor(language).ui.pageTitles[page.name] ?? page.title} • Robin Jacobs`;
 };
 
 // `controls` gets the desktop's controls, to open windows on content of our choosing.
@@ -42,6 +44,7 @@ const App = ({initialPath, controls}) => {
 	// history's current entry instead of adding one.
 	const distracted = useRef(false);
 	const pageless = useRef(false);
+	const language = useLanguage();
 
 	// Back and forward go from page to page, in whichever window is in front.
 	useEffect(() => {
@@ -100,8 +103,8 @@ const App = ({initialPath, controls}) => {
 		if (url !== pathname || window.history.state?.name !== page.name) {
 			window.history.replaceState({name: page.name}, '', url);
 		}
-		document.title = pageTitle(url);
-	}, [page.name, viewSource, pageOpen]);
+		document.title = pageTitle(url, language);
+	}, [page.name, viewSource, pageOpen, language]);
 
 	const toggleViewSource = e => {
 		if (e) {
