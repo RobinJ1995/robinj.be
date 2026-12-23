@@ -115,6 +115,12 @@ $open-dyslexic: 'https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3';
 	color-scheme: light;
 }
 
+// The prerendered pages are in English: in another language, what's localised stays
+// hidden until it's been rendered in that one (src/language.js), instead of flashing.
+:root[data-language='nl'] [data-localised='en'] {
+	visibility: hidden;
+}
+
 *, *::before, *::after {
 	box-sizing: border-box;
 }

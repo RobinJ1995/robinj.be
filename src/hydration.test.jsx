@@ -34,3 +34,29 @@ describe.each([
 		expect(errors).toEqual([]);
 	});
 });
+
+// The pages are prerendered in English: in Dutch, hydration starts from them and
+// then moves on, without a mismatch.
+describe('hydration in Dutch', () => {
+	afterEach(() => {
+		delete document.documentElement.dataset.language;
+	});
+
+	it.each(['/cv', '/side-quests', '/contact', '/whoami', '/cv/source', '/404'])('takes over %s and then shows it in Dutch', async path => {
+		window.history.replaceState(null, '', path);
+		const root = document.createElement('div');
+		root.innerHTML = renderToString(<App initialPath={path} />);
+		document.body.append(root);
+		expect(root.querySelector('[data-localised]')).toHaveAttribute('data-localised', 'en');
+
+		document.documentElement.dataset.language = 'nl';
+		const errors = [];
+		await act(async () => {
+			hydrateRoot(root, <App initialPath={path} />, {onRecoverableError: error => errors.push(String(error))});
+		});
+
+		expect(errors).toEqual([]);
+		expect(root.querySelector('[data-localised="en"]')).toBeNull();
+		expect(root.querySelector('[data-localised="nl"]')).not.toBeNull();
+	});
+});

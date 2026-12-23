@@ -15,7 +15,7 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
     <title>Robin Jacobs</title>
-    <!-- Apply a saved style, accent colour and font before first paint. -->
+    <!-- Apply a saved style, accent colour, font and language before first paint. -->
     <script>
       try {
         var theme = localStorage.getItem('theme');
@@ -28,6 +28,28 @@
         }
         if (localStorage.getItem('font') === 'dyslexic') {
           document.documentElement.dataset.font = 'dyslexic';
+        }
+      } catch (e) {}
+      // The CV's language: the one chosen, or else the first of the device's we have
+      // (as in src/language.js). English, the prerendered pages', is the absence of one.
+      try {
+        var language = null;
+        try {
+          language = localStorage.getItem('language');
+        } catch (e) {}
+        if (language !== 'en' && language !== 'nl') {
+          language = 'en';
+          var preferred = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+          for (var i = 0; i < preferred.length; i++) {
+            var code = String(preferred[i]).slice(0, 2).toLowerCase();
+            if (code === 'en' || code === 'nl') {
+              language = code;
+              break;
+            }
+          }
+        }
+        if (language !== 'en') {
+          document.documentElement.dataset.language = language;
         }
       } catch (e) {}
     </script>
