@@ -1672,8 +1672,7 @@ $restyle-transitions: ();
 	}
 
 	.editorial {
-		// The page's width less the padding of .ed-main. Firefox lays a printout out before
-		// it knows what cqi comes to and doesn't redo it, which cuts the headlines off.
+		// The width of .ed-main. Firefox cuts the headlines off with cqi.
 		--ed-display-room: calc(100vw - 40px);
 		height: auto !important;
 		overflow: visible !important;
@@ -1685,14 +1684,12 @@ $restyle-transitions: ();
 		}
 	}
 
-	// Firefox only: when an item of a flex column is split between two pages, it prints
-	// the next one over the end of it. So stack the cards as blocks.
+	// Firefox prints flex items over each other at page breaks.
 	@supports (-moz-appearance: none) {
 		.ed-cards {
 			display: block !important;
 		}
 
-		// The gap they have as a flex column. Below them, so none is left at the top of a page.
 		.ed-project-card:not(:last-child) {
 			margin-bottom: 28px;
 		}
