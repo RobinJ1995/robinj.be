@@ -38,7 +38,8 @@
 }
 
 .ed-display {
-	font-size: min(clamp(264px, 100cqi, 780px) / var(--ed-display-fit, 11), 64px) !important;
+	// --ed-display-scale: for a headline longer than the English ones (strings.js).
+	font-size: min(clamp(264px, 100cqi, 780px) / (var(--ed-display-fit, 11) * var(--ed-display-scale, 1)), 64px) !important;
 }
 
 // Narrower windows: less room around the content.
