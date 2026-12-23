@@ -22,7 +22,7 @@ export default {
 		},
 		{
 			en: 'I gravitate towards authorisation systems, distributed back-ends, and the hidden, gnarly bits of platform engineering. Outside of work I tinker with side-projects, geek out at open-source conferences, and keep a Kubernetes cluster alive in my flat for no especially good reason.',
-			nl: 'Ik voel me aangetrokken tot autorisatiesystemen, gedistribueerde back-ends en de verborgen, weerbarstige kantjes van platform engineering. Naast mijn werk sleutel ik aan zijprojecten, ga ik helemaal los op open-sourceconferenties en houd ik in mijn appartement een Kubernetes-cluster in leven, zonder bijzonder goede reden.',
+			nl: 'Ik voel me aangetrokken tot autorisatiesystemen, gedistribueerde back-ends en de verborgen, weerbarstige kantjes van platform engineering. Naast mijn werk sleutel ik aan hobbyprojecten, ga ik helemaal los op open-sourceconferenties en houd ik in mijn appartement een Kubernetes-cluster in leven, zonder bijzonder goede reden.',
 		},
 	],
 };

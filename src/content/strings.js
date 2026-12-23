@@ -38,7 +38,7 @@ export default {
 		cv: {
 			eyebrow: 'CV',
 			headline: {lead: 'Senior Software Engineer', em: 'bouwt gedistribueerde systemen,', tail: 'platformen & wat eronder zit.', scale: 1.15},
-			stats: [['jaren software opleveren', '10+'], ['lopende zijprojecten', 'de tel kwijt']],
+			stats: [['jaren software opleveren', '10+'], ['lopende hobbyprojecten', 'de tel kwijt']],
 			work: 'Werkervaring',
 			education: 'Opleiding',
 			volunteering: 'Vrijwilligerswerk',
@@ -47,7 +47,7 @@ export default {
 		projects: {
 			eyebrow: 'Side quests',
 			headline: {lead: 'Dingen die ik bouwde', em: 'omdat ik er zin in had.'},
-			intro: 'Een paar zijprojecten die ontsnapt zijn aan de bak met "weekendexperimenten" en uiteindelijk ergens zijn blijven draaien.',
+			intro: 'Een paar hobbyprojecten die ontsnapt zijn aan de bak met "weekendexperimenten" en uiteindelijk ergens zijn blijven draaien.',
 			integrations: 'Integratie met:',
 		},
 		contact: {
