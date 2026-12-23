@@ -1684,4 +1684,23 @@ $restyle-transitions: ();
 			overflow: visible !important;
 		}
 	}
+
+	// Firefox only: when an item of a flex column is split between two pages, it prints
+	// the next one over the end of it. So keep the cards whole, and stack them as blocks
+	// for the ones too tall for that.
+	@supports (-moz-appearance: none) {
+		.ed-cards {
+			display: block !important;
+		}
+
+		.ed-work-row,
+		.ed-project-card {
+			break-inside: avoid;
+		}
+
+		// The gap they have as a flex column. Below them, so none is left at the top of a page.
+		.ed-project-card:not(:last-child) {
+			margin-bottom: 28px;
+		}
+	}
 }

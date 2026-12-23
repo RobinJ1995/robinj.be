@@ -230,7 +230,7 @@ const EdCV = ({toggle}) => (
 
 		<section>
 			<SectionHead title="Work Experience" />
-			<div style={{display: 'flex', flexDirection: 'column'}}>
+			<div className="ed-cards" style={{display: 'flex', flexDirection: 'column'}}>
 				{CONTENT.work.map((w, i) => <EdWorkRow key={i} item={w} last={i === CONTENT.work.length - 1} />)}
 			</div>
 		</section>
@@ -262,7 +262,7 @@ const EdCV = ({toggle}) => (
 
 		<section>
 			<SectionHead title="Volunteering" />
-			<div style={{display: 'flex', flexDirection: 'column'}}>
+			<div className="ed-cards" style={{display: 'flex', flexDirection: 'column'}}>
 				{CONTENT.volunteering.map((v, i) => <EdWorkRow key={i} item={{...v, company: v.org}} last={i === CONTENT.volunteering.length - 1} />)}
 			</div>
 		</section>
@@ -304,7 +304,7 @@ const EdProjects = ({toggle}) => (
 			</p>
 		</header>
 
-		<div style={{display: 'flex', flexDirection: 'column', gap: 28}}>
+		<div className="ed-cards" style={{display: 'flex', flexDirection: 'column', gap: 28}}>
 			{CONTENT.projects.map((p, i) => (
 				<article key={i} className="ed-project-card" style={{
 					display: 'grid', gridTemplateColumns: '140px 1fr', gap: 28, padding: 28,
