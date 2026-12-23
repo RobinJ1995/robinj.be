@@ -1672,6 +1672,8 @@ $restyle-transitions: ();
 	}
 
 	.editorial {
+		// The width of .ed-main. Firefox cuts the headlines off with cqi.
+		--ed-display-room: calc(100vw - 40px);
 		height: auto !important;
 		overflow: visible !important;
 
@@ -1679,6 +1681,17 @@ $restyle-transitions: ();
 		main {
 			height: auto !important;
 			overflow: visible !important;
+		}
+	}
+
+	// Firefox prints flex items over each other at page breaks.
+	@supports (-moz-appearance: none) {
+		.ed-cards {
+			display: block !important;
+		}
+
+		.ed-project-card:not(:last-child) {
+			margin-bottom: 28px;
 		}
 	}
 }
